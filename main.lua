@@ -4851,6 +4851,28 @@ function UI.Build()
         wrapper.Name = Utils.RandomTag(10); wrapper.Size = UDim2.fromOffset(836, 520); wrapper.Position = UDim2.new(0.5, -418, 0.5, -260)
         wrapper.BackgroundTransparency = 1; wrapper.ClipsDescendants = false; wrapper.Active = true
         UI.Wrapper = wrapper; UI.WindowScale = Instance.new("UIScale", wrapper); UI.WindowScale.Scale = 1
+        -- Mobile: fit the desktop canvas into the current viewport.
+        local mobileTouch = Services.UserInputService.TouchEnabled
+        local function applyResponsiveLayout()
+            local cam = workspace.CurrentCamera
+            local view = cam and cam.ViewportSize or Vector2.new(1280, 720)
+            local availableW = math.max(180, view.X - (mobileTouch and 16 or 36))
+            local availableH = math.max(160, view.Y - (mobileTouch and 16 or 36))
+            local scale = math.min(1, availableW / 836, availableH / 520)
+            if mobileTouch then scale = math.min(scale, 0.98) end
+            UI.MobileBaseScale = math.clamp(scale, 0.24, 1)
+            if UI.WindowScale then UI.WindowScale.Scale = UI.MobileBaseScale end
+            wrapper.Position = UDim2.new(0.5, -418 * UI.MobileBaseScale, 0.5, -260 * UI.MobileBaseScale)
+        end
+        applyResponsiveLayout()
+        local lastView = Vector2.zero
+        Utils.Track(Services.RunService.RenderStepped:Connect(function()
+            if not mobileTouch or STATE.Unloaded then return end
+            local cam = workspace.CurrentCamera
+            local v = cam and cam.ViewportSize
+            if v and v ~= lastView then lastView = v; applyResponsiveLayout() end
+        end))
+
 
         -- ANGEL HALO CROWN BAR ON TOP OF UI (sharp golden halo bar, 0px radius)
         local haloHolder = Instance.new("Frame", wrapper)
@@ -4868,6 +4890,25 @@ function UI.Build()
         mw.Size = UDim2.fromScale(1, 1); mw.ClipsDescendants = true; mw.Active = true; mw.ZIndex = 2
         UI.MainStroke = UI.AddSharpPanel(mw, CONFIG.Theme.BgMain, CONFIG.Theme.Border, 1.5, 0.03)
         UI.MainWindow = mw
+        if mobileTouch then
+            local mobileBtn = Instance.new("TextButton", ScreenGui)
+            mobileBtn.Name = "PanpaMobileMenu"
+            mobileBtn.AnchorPoint = Vector2.new(1, 0.5)
+            mobileBtn.Position = UDim2.new(1, -12, 0.5, 0)
+            mobileBtn.Size = UDim2.fromOffset(62, 44)
+            mobileBtn.BackgroundColor3 = Color3.fromRGB(15, 67, 136)
+            mobileBtn.TextColor3 = Color3.new(1, 1, 1)
+            mobileBtn.Font = Enum.Font.GothamBold
+            mobileBtn.TextSize = 12
+            mobileBtn.Text = "PANPA"
+            mobileBtn.ZIndex = 80
+            Instance.new("UICorner", mobileBtn).CornerRadius = UDim.new(0, 12)
+            mobileBtn.MouseButton1Click:Connect(function()
+                if UI.SetMenuOpen then UI.SetMenuOpen(not STATE.MenuOpen, false) end
+            end)
+            UI.MobileToggle = mobileBtn
+        end
+
 
         local ib = Instance.new("TextButton", mw); ib.Size = UDim2.fromScale(1, 1); ib.BackgroundTransparency = 1; ib.Text = ""; ib.AutoButtonColor = false; ib.Modal = true; ib.Active = true; ib.ZIndex = 1
         UI.InputBlocker = ib
@@ -5481,13 +5522,13 @@ do
         STATE.MenuOpen = open
         if UI.InputBlocker then UI.InputBlocker.Modal = open end
         UI.ApplyMouseState(open)
-        if instant then UI.Wrapper.Visible = open; UI.WindowScale.Scale = open and 1 or 0.92; return end
+        if instant then UI.Wrapper.Visible = open; UI.WindowScale.Scale = open and (UI.MobileBaseScale or 1) or (UI.MobileBaseScale or 1) * 0.92; return end
         IsAnim = true
         if open then
-            UI.Wrapper.Visible = true; UI.WindowScale.Scale = 0.92
-            local tw = UI.PlayTween(UI.WindowScale, 0.2, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out); tw.Completed:Wait()
+            UI.Wrapper.Visible = true; UI.WindowScale.Scale = (UI.MobileBaseScale or 1) * 0.92
+            local tw = UI.PlayTween(UI.WindowScale, 0.2, { Scale = UI.MobileBaseScale or 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out); tw.Completed:Wait()
         else
-            local tw = UI.PlayTween(UI.WindowScale, 0.14, { Scale = 0.92 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In); tw.Completed:Wait()
+            local tw = UI.PlayTween(UI.WindowScale, 0.14, { Scale = (UI.MobileBaseScale or 1) * 0.92 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In); tw.Completed:Wait()
             UI.Wrapper.Visible = false
         end
         IsAnim = false
@@ -6095,8 +6136,8 @@ local function startMainRuntime()
     panpaGlass(UI.MainWindow)
     ESP.RebuildRainbowRing(); ESP.RebuildHeadHalo()
     -- Vehicle chams disabled for RIVALS.
-    UI.Wrapper.Visible = true; UI.WindowScale.Scale = 0.92; UI.ApplyMouseState(true)
-    UI.PlayTween(UI.WindowScale, 0.22, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+    UI.Wrapper.Visible = true; UI.WindowScale.Scale = (UI.MobileBaseScale or 1) * 0.92; UI.ApplyMouseState(true)
+    UI.PlayTween(UI.WindowScale, 0.22, { Scale = UI.MobileBaseScale or 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
     Utils.ShowToast(Utils.T("LoadedMsg"), CONFIG.Theme.Accent)
 end
 
