@@ -186,6 +186,19 @@ local THEMES = {
 
 local LOCALE = {
     TR = {
+        GalleryTitle = "SİLAH KAPLAMALARI • YEREL ÖNİZLEME",
+        GalleryEmpty = "Silah önizlemesi için bir silah kuşan.",
+        LocalSuffix = "(YEREL)",
+        MobileMenu = "MENÜ",
+        ActionApply = "UYGULA",
+        ActionReset = "SIFIRLA",
+        ActionSave = "KAYDET",
+        ActionScan = "TARA",
+        ActionRun = "ÇALIŞTIR",
+        WhitelistYes = "İZİN VERİLEN",
+        WhitelistFriend = "ARKADAŞ",
+        WhitelistTarget = "HEDEF",
+        SavedToast = "Kaydedildi",
         VehicleChamsEnabled = "Araç Chams (Duvar Arkası)",
         VehicleChamsTransparency = "Araç saydamlığı",
         SelectLang = "DİL SEÇİN",
@@ -343,6 +356,19 @@ local LOCALE = {
         RescanWorld = "Haritayı Yeniden Tara",
     },
     EN = {
+        GalleryTitle = "WEAPON SKINS • LOCAL PREVIEW",
+        GalleryEmpty = "Equip a weapon to show previews.",
+        LocalSuffix = "(LOCAL)",
+        MobileMenu = "MENU",
+        ActionApply = "APPLY",
+        ActionReset = "RESET",
+        ActionSave = "SAVE",
+        ActionScan = "SCAN",
+        ActionRun = "RUN",
+        WhitelistYes = "WHITELISTED",
+        WhitelistFriend = "AUTO FRIEND",
+        WhitelistTarget = "TARGET",
+        SavedToast = "Saved",
         VehicleChamsEnabled = "Vehicle Chams (Through Walls)",
         VehicleChamsTransparency = "Araç saydamlığı",
         SelectLang = "SELECT LANGUAGE",
@@ -499,6 +525,19 @@ local LOCALE = {
         RescanWorld = "Rescan World & Items",
     },
     AR = {
+        GalleryTitle = "مظاهر الأسلحة • معاينة محلية",
+        GalleryEmpty = "جهّز سلاحًا لعرض المعاينة.",
+        LocalSuffix = "(محلي)",
+        MobileMenu = "القائمة",
+        ActionApply = "تطبيق",
+        ActionReset = "إعادة",
+        ActionSave = "حفظ",
+        ActionScan = "فحص",
+        ActionRun = "تشغيل",
+        WhitelistYes = "مسموح",
+        WhitelistFriend = "صديق",
+        WhitelistTarget = "هدف",
+        SavedToast = "تم الحفظ",
         VehicleChamsEnabled = "إظهار المركبات عبر الجدران",
         VehicleChamsTransparency = "Araç saydamlığı",
         SelectLang = "اختر اللغة",
@@ -4188,8 +4227,8 @@ local function getCategories()
                         { Type = "Toggle", Key = "AntiAFK", NameKey = "AntiAFK" },
                         { Type = "Toggle", Key = "AutoWhitelistFriends", NameKey = "AutoWhitelistFriends" },
                         { Type = "Toggle", Key = "AutoReexecute", NameKey = "AutoReexecute" },
-                        { Type = "Action", NameKey = "SaveCfg", ActionText = "SAVE", Callback = function() Utils.SaveConfig(); Utils.ShowToast("Saved", CONFIG.Theme.Success) end },
-                        { Type = "Action", NameKey = "RescanWorld", ActionText = "SCAN", Callback = function()
+                        { Type = "Action", NameKey = "SaveCfg", ActionText = "ActionSave", Callback = function() Utils.SaveConfig(); Utils.ShowToast(Utils.T("SavedToast"), CONFIG.Theme.Success) end },
+                        { Type = "Action", NameKey = "RescanWorld", ActionText = "ActionScan", Callback = function()
                             table.clear(Caches.Loadout); table.clear(Caches.Cash)
                             Utils.BuildItemRegistryAsync(); World.InitialScan()
                             Utils.ShowToast("Scan started", CONFIG.Theme.Accent)
@@ -4211,8 +4250,8 @@ local function getCategories()
         table.insert(settingsTabs, {
             NameKey = "SubSkin", IsSkinTab = true,
             Items = {
-                { Type = "Action", NameKey = "ApplySkinNow", ActionText = "APPLY", Callback = function() SkinMod.Apply(STATE.SkinPreset) end },
-                { Type = "Action", NameKey = "ResetSkin", ActionText = "RESET", Callback = function() STATE.SkinPreset = "Off"; SkinMod.RestoreOriginal(); Utils.SaveConfig(); UI.RenderContent() end },
+                { Type = "Action", NameKey = "ApplySkinNow", ActionText = "ActionApply", Callback = function() SkinMod.Apply(STATE.SkinPreset) end },
+                { Type = "Action", NameKey = "ResetSkin", ActionText = "ActionReset", Callback = function() STATE.SkinPreset = "Off"; SkinMod.RestoreOriginal(); Utils.SaveConfig(); UI.RenderContent() end },
             }
         })
     end
@@ -4900,7 +4939,7 @@ function UI.Build()
             mobileBtn.TextColor3 = Color3.new(1, 1, 1)
             mobileBtn.Font = Enum.Font.GothamBold
             mobileBtn.TextSize = 12
-            mobileBtn.Text = "PANPA"
+            mobileBtn.Text = Utils.T("MobileMenu")
             mobileBtn.ZIndex = 80
             Instance.new("UICorner", mobileBtn).CornerRadius = UDim.new(0, 12)
             mobileBtn.MouseButton1Click:Connect(function()
@@ -5119,9 +5158,9 @@ function UI.RenderContent()
 
                 local function syncBtn()
                     local uidKey = tostring(plr.UserId)
-                    if STATE.WhitelistedPlayers[uidKey] == true then pBtn.Text = "WHITELISTED"; pBtn.TextColor3 = CONFIG.Theme.Success; pBtnSt.Color = CONFIG.Theme.Success
-                    elseif STATE.AutoWhitelistFriends and (STATE.AutoFriendCache[plr.UserId] == true) then pBtn.Text = "AUTO FRIEND"; pBtn.TextColor3 = CONFIG.Theme.Accent; pBtnSt.Color = CONFIG.Theme.Accent
-                    else pBtn.Text = "TARGET"; pBtn.TextColor3 = CONFIG.Theme.Danger; pBtnSt.Color = CONFIG.Theme.Danger end
+                    if STATE.WhitelistedPlayers[uidKey] == true then pBtn.Text = Utils.T("WhitelistYes"); pBtn.TextColor3 = CONFIG.Theme.Success; pBtnSt.Color = CONFIG.Theme.Success
+                    elseif STATE.AutoWhitelistFriends and (STATE.AutoFriendCache[plr.UserId] == true) then pBtn.Text = Utils.T("WhitelistFriend"); pBtn.TextColor3 = CONFIG.Theme.Accent; pBtnSt.Color = CONFIG.Theme.Accent
+                    else pBtn.Text = Utils.T("WhitelistTarget"); pBtn.TextColor3 = CONFIG.Theme.Danger; pBtnSt.Color = CONFIG.Theme.Danger end
                 end
                 syncBtn()
                 pBtn.MouseButton1Click:Connect(function()
@@ -5212,7 +5251,7 @@ function UI.RenderContent()
         galTitle.BackgroundTransparency = 1; galTitle.Font = Enum.Font.GothamBold
         galTitle.TextSize = 14; galTitle.TextXAlignment = Enum.TextXAlignment.Left
         galTitle.TextColor3 = CONFIG.Theme.AccentGlow
-        galTitle.Text = "WEAPON SKINS  •  LOCAL PREVIEW"
+        galTitle.Text = Utils.T("GalleryTitle")
         local weaponGrid = Instance.new("Frame", gallery)
         weaponGrid.BackgroundTransparency = 1
         weaponGrid.Size = UDim2.new(1, 0, 0, 0)
@@ -5273,7 +5312,7 @@ function UI.RenderContent()
                 local variant = Instance.new("TextLabel", card)
                 variant.BackgroundTransparency = 1; variant.TextColor3 = palette[2]
                 variant.Font = Enum.Font.GothamBold; variant.TextSize = 10
-                variant.Text = palette[1] .. " (LOCAL)"
+                variant.Text = palette[1] .. " " .. Utils.T("LocalSuffix")
                 variant.Position = UDim2.fromOffset(4, 91); variant.Size = UDim2.new(1, -8, 0, 17)
                 card.MouseButton1Click:Connect(function()
                     STATE.WeaponSkinColor = palette[1]
@@ -5287,7 +5326,7 @@ function UI.RenderContent()
             hint.BackgroundTransparency = 1; hint.TextColor3 = CONFIG.Theme.TextDim
             hint.Font = Enum.Font.GothamMedium; hint.TextSize = 11
             hint.TextWrapped = true
-            hint.Text = "Equip a replicated Tool to show weapon previews."
+            hint.Text = Utils.T("GalleryEmpty")
             hint.Size = UDim2.fromOffset(275, 60)
         end
         local gridCard = Instance.new("Frame", UI.ContentScroll)
@@ -5405,7 +5444,7 @@ function UI.RenderContent()
             elseif item.Type == "Cycle" then
                 rightTextBtn.Text = tostring(STATE[item.Key]); rightTextBtn.TextColor3 = CONFIG.Theme.TextMain
             elseif item.Type == "Action" then
-                rightTextBtn.Text = item.ActionText or "RUN"; rightTextBtn.TextColor3 = CONFIG.Theme.AccentGlow
+                rightTextBtn.Text = Utils.T(item.ActionText or "ActionRun"); rightTextBtn.TextColor3 = CONFIG.Theme.AccentGlow
             end
         end
 
